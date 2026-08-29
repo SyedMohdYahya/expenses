@@ -40,12 +40,12 @@ function getAIClient(): GoogleGenAI {
   return aiClient;
 }
 
-// Supported modern Gemini models optimized for ultra-fast latency
+// Supported modern Gemini models
 const VALID_GEMINI_MODELS = [
-  "gemini-3.1-flash-lite",
-  "gemini-flash-latest",
-  "gemini-3.7-flash",
-  "gemini-3.1-pro-preview",
+  "gemini-2.5-flash",
+  "gemini-2.0-flash",
+  "gemini-1.5-flash",
+  "gemini-2.5-pro",
 ];
 
 // In-memory fast cache for instant repeated lookups
@@ -76,30 +76,23 @@ async function generateWithFallback(params: {
   const ai = getAIClient();
   let lastError: any = null;
 
-  // Optimize config: explicitly disable thinking budget for sub-second structured JSON output
-  const fastConfig = {
-    ...params.config,
-    thinkingConfig: {
-      thinkingBudget: 0,
-    },
-  };
-
   for (const model of VALID_GEMINI_MODELS) {
     try {
       const response = await ai.models.generateContent({
         model,
         contents: params.contents,
-        config: fastConfig,
+        config: params.config,
       });
-      return response;
+      if (response && response.text) {
+        return response;
+      }
     } catch (err: any) {
-      console.warn(`Model ${model} attempt failed: ${err?.message || err}. Trying next model...`);
+      console.warn(`Model ${model} failed: ${err?.message || err}. Trying fallback model...`);
       lastError = err;
-      // Ultra-short backoff
       await new Promise((r) => setTimeout(r, 100));
     }
   }
-  throw lastError || new Error("Unable to complete AI parsing. Please try again.");
+  throw lastError || new Error("All AI models failed to respond.");
 }
 
 // Helper to sanitize base64 data
