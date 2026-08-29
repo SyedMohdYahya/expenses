@@ -1,0 +1,6 @@
+{
+  "name": "Receipt OCR & Spend Optimizer",
+  "description": "Minimal straight-to-the-point receipt OCR scanner that extracts shop name, category, items, quantity, and amount with a spending database to compute trends and avoidable expenses.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
