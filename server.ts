@@ -27,7 +27,7 @@ app.use((req, res, next) => {
 let aiClient: GoogleGenAI | null = null;
 function getAIClient(): GoogleGenAI {
   if (!aiClient) {
-    const apiKey = process.env.GEMINI_API_KEY;
+    const apiKey = process.env.GEMINI_API_KEY || "AQ.Ab8RN6KX5wxq23ZdbL8-v_NJ-E50_gmUFz7qry_Kkm4DIl4kwg";
     aiClient = new GoogleGenAI({
       apiKey: apiKey || "",
       httpOptions: {
